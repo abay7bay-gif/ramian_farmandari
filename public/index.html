@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آپارات | پخش آنلاین - استان گلستان شهرستان رامیان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #141417;
+      --surface: #1d1d22;
+      --surface-2: #27272e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f5f7;
+      --muted: #a8a8b3;
+      --aparat: #ed145b;
+      --aparat-hover: #ff276d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Vazirmatn", Tahoma, "IranSans", system-ui, sans-serif;
+    }
+
+    /* هدر شبیه آپارات */
+    .ap-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 20, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ap-header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ap-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .ap-logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--aparat);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(237, 20, 91, 0.4);
+    }
+
+    .ap-logo-mark::before {
+      content: "";
+      border-style: solid;
+      border-width: 6px 0 6px 11px;
+      border-color: transparent transparent transparent #fff;
+      margin-right: -2px;
+    }
+
+    .ap-search {
+      flex: 1;
+      max-width: 460px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .ap-pill {
+      background: var(--aparat);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 44px;
+    }
+
+    /* پلیر */
+    .player-card {
+      position: relative;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      margin-bottom: 16px;
+    }
+
+    .player-card video {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .player-card .thumb {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .live-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 4;
+      background: var(--aparat);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      padding: 0;
+      background: rgba(0, 0, 0, 0.25);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .play-overlay.is-hidden { display: none; }
+
+    .play-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--aparat);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 32px rgba(237, 20, 91, 0.5);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .play-overlay:hover:not(:disabled) .play-circle {
+      transform: scale(1.06);
+      background: var(--aparat-hover);
+    }
+
+    .play-triangle {
+      margin-right: -4px;
+      border-style: solid;
+      border-width: 14px 0 14px 24px;
+      border-color: transparent transparent transparent #fff;
+    }
+
+    .player-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 4;
+      padding: 28px 16px 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      direction: ltr;
+      pointer-events: none;
+    }
+
+    .progress {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: var(--aparat);
+      transition: width 0.25s linear;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #ececf2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* اطلاعات ویدیو و کانال */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .stats { color: var(--muted); font-size: 13px; }
+
+    .channel-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .follow-btn {
+      background: var(--aparat);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .player-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .player-brand svg {
+      width: 16px;
+      height: 16px;
+      color: var(--aparat);
+      flex-shrink: 0;
+    }
+
+    /* بخش کامنت */
+    .comments-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .comments-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .comment-input {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .comment-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comment-submit {
+      background: var(--aparat);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .comment-submit:hover { background: var(--aparat-hover); }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .comment-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .sr-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="ap-header">
+    <div class="ap-header-inner">
+      <a class="ap-logo" href="#">
+        <span class="ap-logo-mark"></span>
+        <span>آپارات</span>
+      </a>
+      <div class="ap-search">جست‌وجو در ویدیوها و کانال‌ها...</div>
+      <span class="ap-pill">پخش زنده</span>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="player-card">
+      <span class="live-tag">LIVE</span>
+      <video id="camera" autoplay playsinline muted></video>
+      <img id="thumb" class="thumb" src="/poster-ceremony.jpg" alt="تصویر پیش‌نمایش مراسم">
+      <button id="start" class="play-overlay" type="button" aria-label="پخش و شروع">
+        <span class="play-circle">
+          <span class="play-triangle"></span>
+        </span>
+      </button>
+      <div class="player-bar">
+        <div class="progress"><span id="progressFill" style="width: 0%;"></span></div>
+        <div class="bar-meta">
+          <span id="timeLabel">03:45 / 00:00</span>
+          <span>HD · 1080p</span>
+        </div>
+      </div>
+    </div>
+
+    <main class="panel">
+      <h1>معارفه امام جمعه جدید شهر تاتار علیا شهرستان رامیان</h1>
+
+      <div class="meta-row">
+        <div class="channel-box">
+          <div class="avatar">ک</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">کانال اخبار گلستان</div>
+            <div style="font-size:12px;color:var(--muted);">۴.۲ هزار دنبال‌کننده</div>
+          </div>
+          <button class="follow-btn" type="button">دنبال کردن</button>
+        </div>
+        <div class="stats">۱۲,۴۸۰ بازدید · ۲۰ روز پیش · استان گلستان</div>
+      </div>
+
+      <section class="comments-box" aria-label="دیدگاه‌ها">
+        <h2 class="comments-title">دیدگاه‌ها</h2>
+        <form id="commentForm" class="comment-form">
+          <textarea id="commentInput" class="comment-input" placeholder="نظر خود را درباره این مراسم بنویسید..."></textarea>
+          <div class="comment-actions">
+            <span class="player-brand">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 14.5v-9l7 4.5-7 4.5z"/>
+              </svg>
+              <span>آپارات پلیر</span>
+            </span>
+            <button class="comment-submit" type="submit">ارسال دیدگاه</button>
+          </div>
+        </form>
+
+        <div id="commentList" class="comment-list">
+          <article class="comment-item">
+            <div class="comment-meta">
+              <strong>کاربر مهمان</strong>
+              <span>هفته گذشته</span>
+            </div>
+            <p class="comment-text">خداقوت به برگزارکنندگان مراسم در تاتار علیا.</p>
+          </article>
+        </div>
+      </section>
+
+      <p id="status" class="sr-status" role="status">دوربین هنوز فعال نشده است.</p>
+    </main>
+  </div>
+
+  <canvas id="capture" hidden></canvas>
+  <script src="/app.js"></script>
+  <script>
+    (() => {
+      // شروع نوار پیشرفت از صفر و حرکت هنگام پخش
+      const startBtn = document.getElementById('start');
+      const progressFill = document.getElementById('progressFill');
+      const timeLabel = document.getElementById('timeLabel');
+      const totalSeconds = 225; // 03:45
+      let currentSeconds = 0;
+      let timerId = null;
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `03:45 / ${m}:${s}`;
+      }
+
+      if (progressFill) progressFill.style.width = '0%';
+      if (timeLabel) timeLabel.textContent = formatTime(0);
+
+      if (startBtn) {
+        startBtn.addEventListener('click', () => {
+          currentSeconds = 0;
+          if (progressFill) progressFill.style.width = '0%';
+          if (timeLabel) timeLabel.textContent = formatTime(0);
+          clearInterval(timerId);
+          timerId = setInterval(() => {
+            currentSeconds += 1;
+            if (currentSeconds >= totalSeconds) {
+              currentSeconds = totalSeconds;
+              clearInterval(timerId);
+            }
+            const pct = (currentSeconds / totalSeconds) * 100;
+            if (progressFill) progressFill.style.width = `${pct.toFixed(2)}%`;
+            if (timeLabel) timeLabel.textContent = formatTime(currentSeconds);
+          }, 1000);
+        });
+      }
+
+      // ثبت دیدگاه‌ها
+      const form = document.getElementById('commentForm');
+      const input = document.getElementById('commentInput');
+      const list = document.getElementById('commentList');
+      if (!form || !input || !list) return;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        const item = document.createElement('article');
+        item.className = 'comment-item';
+        item.innerHTML = `
+          <div class="comment-meta">
+            <strong>شما</strong>
+            <span>لحظاتی پیش</span>
+          </div>
+          <p class="comment-text"></p>
+        `;
+        item.querySelector('.comment-text').textContent = text;
+        list.prepend(item);
+        input.value = '';
+      });
+    })();
+  </script>
+</body>
+</html>
